@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>서울 오늘의 날씨</title>
+    <style>
+        /* 페이지 전체 스타일 */
+        body {
+            font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+        }
+
+        /* 날씨 정보가 담길 카드 디자인 */
+        .weather-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 300px;
+        }
+
+        /* 날짜 및 요일 */
+        .date {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        /* 온도 */
+        .temp {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #222;
+            margin: 0.5rem 0;
+        }
+
+        /* 날씨 설명 (예: 맑음, 흐림) */
+        .desc {
+            font-size: 1.5rem;
+            color: #444;
+            font-weight: 600;
+        }
+
+        /* 날씨 아이콘 */
+        .icon img {
+            width: 100px;
+            height: 100px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="weather-card">
+        <div class="date" id="date-display">날짜 로딩 중...</div>
+        
+        <div class="icon" id="icon-display"></div>
+        
+        <div class="temp" id="temp-display">--°C</div>
+        
+        <div class="desc" id="desc-display">날씨 정보를 불러오는 중입니다.</div>
+    </div>
+
+    <script>
+        // --- [1] 오늘 날짜와 요일 표시하기 ---
+        const dateElement = document.getElementById('date-display');
+        const today = new Date();
+        
+        // 날짜 포맷 옵션 (예: 2026년 2월 27일 금요일)
+        const dateOptions = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+        dateElement.textContent = today.toLocaleDateString('ko-KR', dateOptions);
+
+        // --- [2] OpenWeatherMap API로 서울 날씨 가져오기 ---
+        // 주의: 아래 API_KEY에 본인의 OpenWeatherMap API 키를 넣어야 정상 작동합니다!
+        const API_KEY = '4b5d40064dcb346995bab8f1b2d7f71d'; 
+        const CITY = 'Seoul';
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${CITY}&appid=${API_KEY}&units=metric&lang=kr`;
+
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('날씨 데이터를 가져오는데 실패했습니다.');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // 온도 표시 (소수점 반올림)
+                const temperature = Math.round(data.main.temp);
+                document.getElementById('temp-display').textContent = `${temperature}°C`;
+
+                // 날씨 상태 설명 (예: 약간의 구름)
+                const description = data.weather[0].description;
+                document.getElementById('desc-display').textContent = description;
+
+                // 날씨 아이콘 이미지 처리
+                const iconCode = data.weather[0].icon;
+                const iconUrl = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+                document.getElementById('icon-display').innerHTML = `<img src="${iconUrl}" alt="날씨 아이콘">`;
+            })
+            .catch(error => {
+                console.error(error);
+                document.getElementById('desc-display').textContent = "API 키를 확인해주세요.";
+                document.getElementById('desc-display').style.fontSize = "1rem";
+                document.getElementById('desc-display').style.color = "red";
+            });
+    </script>
+</body>
+</html>
